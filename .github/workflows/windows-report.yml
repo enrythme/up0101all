@@ -33,7 +33,7 @@ jobs:
             $zip = [IO.Compression.ZipFile]::OpenRead($report)
             try {
               $shots = @($zip.Entries | Where-Object { $_.FullName -like 'word/media/*.png' })
-              if ($shots.Count -ne 7) { throw "Снимков в отчёте: $($shots.Count)" }
+              if ($shots.Count -ne 8) { throw "Снимков в отчёте: $($shots.Count)" }
             } finally { $zip.Dispose() }
           } finally {
             if (!$app.HasExited) { Stop-Process -Id $app.Id }
@@ -41,6 +41,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- 'Documents/Проверка работы.docx'
+          git rm -- .github/workflows/windows-report.yml
           git commit --allow-empty-message -m ""
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git push origin HEAD:main
