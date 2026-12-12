@@ -8,6 +8,6 @@
     <ApplicationIcon>Images/Icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="Shop.sql;Images/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="db/Shop.sql;Images/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -11,7 +11,7 @@ namespace ShoeStore;
 public class App : Application
 {
     [STAThread]
-    public static void Main(string[] args)
+    public static void Main()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ru-RU");
         var app = new App();
@@ -24,10 +24,7 @@ public class App : Application
         {
             using var db = new Db();
             var window = new ShopWindow(db);
-            if (Array.IndexOf(args,"--report") >= 0)
-                Report.Generate(db,window);
-            else
-                app.Run(window);
+            app.Run(window);
         }
         catch (Exception ex)
         {

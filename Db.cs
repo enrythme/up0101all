@@ -42,7 +42,7 @@ internal sealed class Db : IDisposable
         Execute("PRAGMA foreign_keys=ON");
         if (Rows("SELECT name FROM sqlite_master WHERE name='product'").Count == 0)
         {
-            var script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Shop.sql"));
+            var script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "db", "Shop.sql"));
             Check(sqlite3_exec(handle, script, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero));
         }
     }
