@@ -1,0 +1,206 @@
+PRAGMA foreign_keys = ON;
+BEGIN IMMEDIATE;
+CREATE TABLE role (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE category (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE maker (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE supplier (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE unit (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE status (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE pickup (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE account (
+ id INTEGER PRIMARY KEY, role_id INTEGER NOT NULL REFERENCES role, full_name TEXT NOT NULL,
+ login TEXT NOT NULL UNIQUE COLLATE NOCASE, salt TEXT NOT NULL, password_hash TEXT NOT NULL
+);
+CREATE TABLE product (
+ id INTEGER PRIMARY KEY, article TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+ unit_id INTEGER NOT NULL REFERENCES unit, price_kopecks INTEGER NOT NULL CHECK(price_kopecks >= 0),
+ supplier_id INTEGER NOT NULL REFERENCES supplier, maker_id INTEGER NOT NULL REFERENCES maker,
+ category_id INTEGER NOT NULL REFERENCES category, discount INTEGER NOT NULL CHECK(discount BETWEEN 0 AND 100),
+ size_range TEXT NOT NULL, description TEXT NOT NULL, photo TEXT
+);
+CREATE TABLE stock (
+ product_id INTEGER NOT NULL REFERENCES product ON DELETE CASCADE, size INTEGER NOT NULL CHECK(size > 0),
+ quantity INTEGER NOT NULL CHECK(quantity >= 0), PRIMARY KEY(product_id,size)
+);
+CREATE TABLE sale (
+ id INTEGER PRIMARY KEY, ordered_on TEXT NOT NULL, delivery_on TEXT NOT NULL,
+ pickup_id INTEGER NOT NULL REFERENCES pickup, account_id INTEGER NOT NULL REFERENCES account,
+ pickup_code TEXT NOT NULL, status_id INTEGER NOT NULL REFERENCES status
+);
+CREATE TABLE sale_line (
+ sale_id INTEGER NOT NULL REFERENCES sale ON DELETE CASCADE, product_id INTEGER NOT NULL REFERENCES product ON DELETE RESTRICT,
+ quantity INTEGER NOT NULL CHECK(quantity > 0), PRIMARY KEY(sale_id,product_id)
+);
+INSERT INTO role VALUES (1, 'Администратор');
+INSERT INTO account VALUES (1, 1, 'Никифорова Весения Николаевна', '94d5ous@gmail.com', '9bcd243ff68662df8c47ee5e19b05037', 'dbc709b8c6de4ef787ffa83f173a4b767104e4bbcd8c3e1ffd0e120ce324a4f7');
+INSERT INTO account VALUES (2, 1, 'Сазонов Руслан Германович', 'uth4iz@mail.com', '84cc8e5494fb1f76fa85c56b5a33de8a', '8095b81b21b0452ee728f262785b2b93e5753ae757da01c235c2548fb967506e');
+INSERT INTO account VALUES (3, 1, 'Одинцов Серафим Артёмович', 'yzls62@outlook.com', '062c8defc7109abdb9df7d8b56ea9dc4', '089736ceb8be1e1acd766e0763e186d63774c7ee517e7d150e6624eda77299f3');
+INSERT INTO role VALUES (2, 'Менеджер');
+INSERT INTO account VALUES (4, 2, 'Степанов Михаил Артёмович', '1diph5e@tutanota.com', '954a83620350f6678f56ad9adab327f3', 'ed7ced8ce0ec2c1d6d5bba932d345e7b8711d516dd3a91ac51888f85e01604a0');
+INSERT INTO account VALUES (5, 2, 'Ворсин Петр Евгеньевич', 'tjde7c@yahoo.com', '4ba87224bdba7b5968610cff64b6d7be', '9cad32779fa44e287ddc4e324e2e42ad847d0f47ead4c5ac28add17a29afa81a');
+INSERT INTO account VALUES (6, 2, 'Старикова Елена Павловна', 'wpmrc3do@tutanota.com', '908a902a1f68cfcd454ef16e44fd63d7', 'a6d4e6d23b206ab8da17194aa0d8ff8560c9bc60f62c50cfb33b7f1ebb0c656a');
+INSERT INTO role VALUES (3, 'Авторизированный клиент');
+INSERT INTO account VALUES (7, 3, 'Михайлюк Анна Вячеславовна', '5d4zbu@tutanota.com', '2a1269c19db1dcec5e594a4252e68397', 'f500912f7f64080f658e1dcd77d412ce9e2b566b63e09c17e9d887be3b21d5eb');
+INSERT INTO account VALUES (8, 3, 'Ситдикова Елена Анатольевна', 'ptec8ym@yahoo.com', '83e0791c392068de388a1b738bb68e81', '90f7db6ea7d5e1311ef4296bebddc1a26b37e18d543bd0c1997f73c61b367e99');
+INSERT INTO account VALUES (9, 3, 'Ворсин Петр Евгеньевич', '1qz4kw@mail.com', '86846d9d17faa9638423d752571c13ee', '814499c91e71f2ccda219f5dcf4734b281ed90ef24917fac8dcf58af8577820c');
+INSERT INTO account VALUES (10, 3, 'Старикова Елена Павловна', '4np6se@mail.com', 'f743a6c31ad933114dbd295cf73689c6', 'e897bb75d96dc2e48099416279607d897e0f096c86ef1c6c34c7436c718c8fc6');
+INSERT INTO pickup VALUES (1, '420151, г. Лесной, ул. Вишневая, 32');
+INSERT INTO pickup VALUES (2, '125061, г. Лесной, ул. Подгорная, 8');
+INSERT INTO pickup VALUES (3, '630370, г. Лесной, ул. Шоссейная, 24');
+INSERT INTO pickup VALUES (4, '400562, г. Лесной, ул. Зеленая, 32');
+INSERT INTO pickup VALUES (5, '614510, г. Лесной, ул. Маяковского, 47');
+INSERT INTO pickup VALUES (6, '410542, г. Лесной, ул. Светлая, 46');
+INSERT INTO pickup VALUES (7, '620839, г. Лесной, ул. Цветочная, 8');
+INSERT INTO pickup VALUES (8, '443890, г. Лесной, ул. Коммунистическая, 1');
+INSERT INTO pickup VALUES (9, '603379, г. Лесной, ул. Спортивная, 46');
+INSERT INTO pickup VALUES (10, '603721, г. Лесной, ул. Гоголя, 41');
+INSERT INTO pickup VALUES (11, '410172, г. Лесной, ул. Северная, 13');
+INSERT INTO pickup VALUES (12, '614611, г. Лесной, ул. Молодежная, 50');
+INSERT INTO pickup VALUES (13, '454311, г.Лесной, ул. Новая, 19');
+INSERT INTO pickup VALUES (14, '660007, г.Лесной, ул. Октябрьская, 19');
+INSERT INTO pickup VALUES (15, '603036, г. Лесной, ул. Садовая, 4');
+INSERT INTO pickup VALUES (16, '394060, г.Лесной, ул. Фрунзе, 43');
+INSERT INTO pickup VALUES (17, '410661, г. Лесной, ул. Школьная, 50');
+INSERT INTO pickup VALUES (18, '625590, г. Лесной, ул. Коммунистическая, 20');
+INSERT INTO pickup VALUES (19, '625683, г. Лесной, ул. 8 Марта');
+INSERT INTO pickup VALUES (20, '450983, г.Лесной, ул. Комсомольская, 26');
+INSERT INTO pickup VALUES (21, '394782, г. Лесной, ул. Чехова, 3');
+INSERT INTO pickup VALUES (22, '603002, г. Лесной, ул. Дзержинского, 28');
+INSERT INTO pickup VALUES (23, '450558, г. Лесной, ул. Набережная, 30');
+INSERT INTO pickup VALUES (24, '344288, г. Лесной, ул. Чехова, 1');
+INSERT INTO pickup VALUES (25, '614164, г.Лесной,  ул. Степная, 30');
+INSERT INTO pickup VALUES (26, '394242, г. Лесной, ул. Коммунистическая, 43');
+INSERT INTO pickup VALUES (27, '660540, г. Лесной, ул. Солнечная, 25');
+INSERT INTO pickup VALUES (28, '125837, г. Лесной, ул. Шоссейная, 40');
+INSERT INTO pickup VALUES (29, '125703, г. Лесной, ул. Партизанская, 49');
+INSERT INTO pickup VALUES (30, '625283, г. Лесной, ул. Победы, 46');
+INSERT INTO pickup VALUES (31, '614753, г. Лесной, ул. Полевая, 35');
+INSERT INTO pickup VALUES (32, '426030, г. Лесной, ул. Маяковского, 44');
+INSERT INTO pickup VALUES (33, '450375, г. Лесной ул. Клубная, 44');
+INSERT INTO pickup VALUES (34, '625560, г. Лесной, ул. Некрасова, 12');
+INSERT INTO pickup VALUES (35, '630201, г. Лесной, ул. Комсомольская, 17');
+INSERT INTO pickup VALUES (36, '190949, г. Лесной, ул. Мичурина, 26');
+INSERT INTO unit VALUES (1, 'шт.');
+INSERT INTO supplier VALUES (1, 'Kari');
+INSERT INTO maker VALUES (1, 'Kari');
+INSERT INTO category VALUES (1, 'Женская обувь');
+INSERT INTO product VALUES (1, 'А112Т4', 'Ботинки', 1, 499000, 1, 1, 1, 3, '36-41', 'Женские Ботинки демисезонные kari', '1.png');
+INSERT INTO stock VALUES (1, 37, 2);
+INSERT INTO stock VALUES (1, 38, 4);
+INSERT INTO supplier VALUES (2, 'Обувь для вас');
+INSERT INTO maker VALUES (2, 'Marco Tozzi');
+INSERT INTO product VALUES (2, 'F635R4', 'Ботинки', 1, 324400, 2, 2, 1, 2, '36-41', 'Ботинки Marco Tozzi женские демисезонные, размер 39, цвет бежевый', '2.png');
+INSERT INTO stock VALUES (2, 38, 5);
+INSERT INTO stock VALUES (2, 39, 8);
+INSERT INTO category VALUES (2, 'Мужская обувь');
+INSERT INTO product VALUES (3, 'H782T5', 'Туфли', 1, 449900, 1, 1, 2, 4, '40-45', 'Туфли kari мужские классика MYZ21AW-450A, размер 43, цвет: черный', '3.png');
+INSERT INTO stock VALUES (3, 42, 2);
+INSERT INTO stock VALUES (3, 43, 3);
+INSERT INTO maker VALUES (3, 'Рос');
+INSERT INTO product VALUES (4, 'G783F5', 'Ботинки', 1, 590000, 1, 3, 2, 2, '40-45', 'Мужские ботинки Рос-Обувь кожаные с натуральным мехом', '4.png');
+INSERT INTO stock VALUES (4, 41, 3);
+INSERT INTO stock VALUES (4, 42, 5);
+INSERT INTO maker VALUES (4, 'Rieker');
+INSERT INTO product VALUES (5, 'J384T6', 'Ботинки', 1, 380000, 2, 4, 2, 2, '40-45', 'B3430/14 Полуботинки мужские Rieker', '5.png');
+INSERT INTO stock VALUES (5, 42, 6);
+INSERT INTO stock VALUES (5, 43, 10);
+INSERT INTO product VALUES (6, 'D572U8', 'Кроссовки', 1, 410000, 2, 3, 2, 3, '40-45', '129615-4 Кроссовки мужские', '6.png');
+INSERT INTO stock VALUES (6, 41, 2);
+INSERT INTO stock VALUES (6, 44, 4);
+INSERT INTO product VALUES (7, 'F572H7', 'Туфли', 1, 270000, 1, 2, 1, 2, '36-41', 'Туфли Marco Tozzi женские летние, размер 39, цвет черный', '7.png');
+INSERT INTO stock VALUES (7, 38, 6);
+INSERT INTO stock VALUES (7, 39, 8);
+INSERT INTO maker VALUES (5, 'Alessio Nesca');
+INSERT INTO product VALUES (8, 'D329H3', 'Полуботинки', 1, 189000, 2, 5, 1, 4, '36-41', 'Полуботинки Alessio Nesca женские 3-30797-47, размер 37, цвет: бордовый', '8.png');
+INSERT INTO stock VALUES (8, 37, 4);
+INSERT INTO product VALUES (9, 'B320R5', 'Туфли', 1, 430000, 1, 4, 1, 2, '36-41', 'Туфли Rieker женские демисезонные, размер 41, цвет коричневый', '9.jpg');
+INSERT INTO stock VALUES (9, 40, 2);
+INSERT INTO stock VALUES (9, 41, 4);
+INSERT INTO product VALUES (10, 'G432E4', 'Туфли', 1, 280000, 1, 1, 1, 3, '36-41', 'Туфли kari женские TR-YR-413017, размер 37, цвет: черный', '10.jpg');
+INSERT INTO stock VALUES (10, 37, 10);
+INSERT INTO stock VALUES (10, 38, 5);
+INSERT INTO maker VALUES (6, 'CROSBY');
+INSERT INTO product VALUES (11, 'S213E3', 'Полуботинки', 1, 215600, 2, 6, 2, 3, '40-45', '407700/01-01 Полуботинки мужские CROSBY', NULL);
+INSERT INTO stock VALUES (11, 41, 3);
+INSERT INTO stock VALUES (11, 42, 3);
+INSERT INTO product VALUES (12, 'E482R4', 'Полуботинки', 1, 180000, 1, 1, 1, 2, '36-41', 'Полуботинки kari женские MYZ20S-149, размер 41, цвет: черный', NULL);
+INSERT INTO stock VALUES (12, 40, 6);
+INSERT INTO stock VALUES (12, 41, 8);
+INSERT INTO product VALUES (13, 'S634B5', 'Кеды', 1, 550000, 2, 6, 2, 3, '40-45', 'Кеды Caprice мужские демисезонные, размер 42, цвет черный', NULL);
+INSERT INTO stock VALUES (13, 42, 0);
+INSERT INTO product VALUES (14, 'K345R4', 'Полуботинки', 1, 210000, 2, 6, 2, 2, '40-45', '407700/01-02 Полуботинки мужские CROSBY', NULL);
+INSERT INTO stock VALUES (14, 43, 3);
+INSERT INTO product VALUES (15, 'O754F4', 'Туфли', 1, 540000, 2, 4, 1, 4, '36-41', 'Туфли женские демисезонные Rieker артикул 55073-68/37', NULL);
+INSERT INTO stock VALUES (15, 37, 9);
+INSERT INTO stock VALUES (15, 38, 9);
+INSERT INTO product VALUES (16, 'G531F4', 'Ботинки', 1, 660000, 1, 1, 1, 12, '36-41', 'Ботинки женские зимние ROMER арт. 893167-01 Черный', NULL);
+INSERT INTO stock VALUES (16, 38, 4);
+INSERT INTO stock VALUES (16, 39, 5);
+INSERT INTO product VALUES (17, 'J542F5', 'Тапочки', 1, 50000, 1, 1, 2, 13, '40-45', 'Тапочки мужские Арт.70701-55-67син р.41', NULL);
+INSERT INTO stock VALUES (17, 41, 0);
+INSERT INTO product VALUES (18, 'B431R5', 'Ботинки', 1, 270000, 2, 4, 2, 2, '40-45', 'Мужские кожаные ботинки/мужские ботинки', NULL);
+INSERT INTO stock VALUES (18, 42, 5);
+INSERT INTO product VALUES (19, 'P764G4', 'Туфли', 1, 680000, 1, 6, 1, 15, '36-41', 'Туфли женские, ARGO, размер 38', '11.png');
+INSERT INTO stock VALUES (19, 38, 10);
+INSERT INTO stock VALUES (19, 39, 5);
+INSERT INTO product VALUES (20, 'C436G5', 'Ботинки', 1, 1020000, 1, 5, 1, 15, '36-41', 'Ботинки женские, ARGO, размер 40', NULL);
+INSERT INTO stock VALUES (20, 39, 4);
+INSERT INTO stock VALUES (20, 40, 5);
+INSERT INTO product VALUES (21, 'F427R5', 'Ботинки', 1, 1180000, 2, 4, 1, 15, '36-41', 'Ботинки на молнии с декоративной пряжкой FRAU', NULL);
+INSERT INTO stock VALUES (21, 37, 5);
+INSERT INTO stock VALUES (21, 38, 6);
+INSERT INTO product VALUES (22, 'N457T5', 'Полуботинки', 1, 460000, 1, 6, 1, 3, '36-41', 'Полуботинки Ботинки черные зимние, мех', NULL);
+INSERT INTO stock VALUES (22, 38, 6);
+INSERT INTO stock VALUES (22, 39, 7);
+INSERT INTO product VALUES (23, 'D364R4', 'Туфли', 1, 1240000, 1, 1, 1, 16, '36-41', 'Туфли Luiza Belly женские Kate-lazo черные из натуральной замши', NULL);
+INSERT INTO stock VALUES (23, 37, 5);
+INSERT INTO product VALUES (24, 'S326R5', 'Тапочки', 1, 990000, 2, 6, 2, 17, '40-45', 'Мужские кожаные тапочки "Профиль С.Дали"', NULL);
+INSERT INTO stock VALUES (24, 42, 7);
+INSERT INTO stock VALUES (24, 43, 8);
+INSERT INTO product VALUES (25, 'L754R4', 'Полуботинки', 1, 170000, 1, 1, 1, 2, '36-41', 'Полуботинки kari женские WB2020SS-26, размер 38, цвет: черный', NULL);
+INSERT INTO stock VALUES (25, 38, 7);
+INSERT INTO product VALUES (26, 'M542T5', 'Кроссовки', 1, 280000, 2, 4, 2, 18, '40-45', 'Кроссовки мужские TOFA', NULL);
+INSERT INTO stock VALUES (26, 42, 3);
+INSERT INTO product VALUES (27, 'D268G5', 'Туфли', 1, 439900, 2, 4, 1, 3, '36-41', 'Туфли Rieker женские демисезонные, размер 36, цвет коричневый', NULL);
+INSERT INTO stock VALUES (27, 36, 6);
+INSERT INTO stock VALUES (27, 37, 6);
+INSERT INTO product VALUES (28, 'T324F5', 'Сапоги', 1, 469900, 1, 6, 1, 2, '36-41', 'Сапоги замша Цвет: синий', '12.png');
+INSERT INTO stock VALUES (28, 38, 5);
+INSERT INTO product VALUES (29, 'K358H6', 'Тапочки', 1, 59900, 1, 4, 2, 20, '40-45', 'Тапочки мужские син р.41', NULL);
+INSERT INTO stock VALUES (29, 41, 2);
+INSERT INTO product VALUES (30, 'H535R5', 'Ботинки', 1, 230000, 2, 4, 1, 2, '36-41', 'Женские Ботинки демисезонные', NULL);
+INSERT INTO stock VALUES (30, 37, 3);
+INSERT INTO stock VALUES (30, 38, 4);
+INSERT INTO status VALUES (1, 'Завершен');
+INSERT INTO sale VALUES (1, '2025-02-27', '2025-04-20', 1, 4, '901', 1);
+INSERT INTO sale_line VALUES (1, 1, 2);
+INSERT INTO sale_line VALUES (1, 2, 2);
+INSERT INTO sale VALUES (2, '2022-09-28', '2025-04-21', 11, 1, '902', 1);
+INSERT INTO sale_line VALUES (2, 3, 1);
+INSERT INTO sale_line VALUES (2, 4, 1);
+INSERT INTO sale VALUES (3, '2025-03-21', '2025-04-22', 2, 2, '903', 1);
+INSERT INTO sale_line VALUES (3, 5, 10);
+INSERT INTO sale_line VALUES (3, 6, 10);
+INSERT INTO sale VALUES (4, '2025-02-20', '2025-04-23', 11, 3, '904', 1);
+INSERT INTO sale_line VALUES (4, 7, 5);
+INSERT INTO sale_line VALUES (4, 8, 4);
+INSERT INTO sale VALUES (5, '2025-03-17', '2025-04-24', 2, 4, '905', 1);
+INSERT INTO sale_line VALUES (5, 1, 2);
+INSERT INTO sale_line VALUES (5, 2, 2);
+INSERT INTO sale VALUES (6, '2025-03-01', '2025-04-25', 15, 1, '906', 1);
+INSERT INTO sale_line VALUES (6, 3, 1);
+INSERT INTO sale_line VALUES (6, 4, 1);
+INSERT INTO sale VALUES (7, '30.02.2025', '2025-04-26', 3, 2, '907', 1);
+INSERT INTO sale_line VALUES (7, 5, 10);
+INSERT INTO sale_line VALUES (7, 6, 10);
+INSERT INTO status VALUES (2, 'Новый');
+INSERT INTO sale VALUES (8, '2025-03-31', '2025-04-27', 19, 3, '908', 2);
+INSERT INTO sale_line VALUES (8, 7, 5);
+INSERT INTO sale_line VALUES (8, 8, 4);
+INSERT INTO sale VALUES (9, '2025-04-02', '2025-04-28', 5, 4, '909', 2);
+INSERT INTO sale_line VALUES (9, 9, 5);
+INSERT INTO sale_line VALUES (9, 10, 1);
+INSERT INTO sale VALUES (10, '2025-04-03', '2025-04-29', 19, 4, '910', 2);
+INSERT INTO sale_line VALUES (10, 11, 5);
+INSERT INTO sale_line VALUES (10, 12, 5);
+COMMIT;
